@@ -66,6 +66,8 @@ npm run dev
 - `MAX_FILE_SIZE_MB`：服务端上传文件大小限制
 - `VITE_MAX_FILE_SIZE_MB`：前端显示限制
 - `METADATA_MODE`：`mock` 或 `db`
+- `SUPABASE_URL`：Supabase 项目 URL（`db` 模式必填）
+- `SUPABASE_SERVICE_ROLE_KEY`：Supabase 服务端密钥（`db` 模式必填）
 - `BLOB_READ_WRITE_TOKEN`：Vercel Blob 读写 token（部署到 Vercel 时配置）
 
 ## 元数据与 Blob 的边界
@@ -87,10 +89,14 @@ npm run dev
 - 无真正用户系统、无细粒度权限管理
 - 无限流/审计日志（仅预留可扩展点）
 
-## 生产扩展建议
+## 生产模式（Supabase）
 
-- 切换 `METADATA_MODE=db`，实现 `server/repositories/metadata/db.repository.ts`
-- 接入 Supabase/Postgres，建立索引与分页查询
-- 增加限流、中间件日志、自动过期清理任务
+项目已经内置 Supabase 元数据仓储。你只需要：
+
+1. 在 Supabase 建表（见 `supabase/schema.sql`）
+2. 配置 `SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`
+3. 将 `METADATA_MODE` 改为 `db`
+
+这样上传后的文件元数据就会可靠持久化，线上搜索、管理、删除才能稳定可用。
 
 详细部署见 [DEPLOYMENT.md](./DEPLOYMENT.md)。

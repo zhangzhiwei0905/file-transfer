@@ -10,6 +10,8 @@
 - `MAX_FILE_SIZE_MB`
 - `VITE_MAX_FILE_SIZE_MB`
 - `METADATA_MODE`（MVP 建议 `mock`）
+- `SUPABASE_URL`（生产建议必填）
+- `SUPABASE_SERVICE_ROLE_KEY`（生产建议必填）
 - `BLOB_READ_WRITE_TOKEN`
 
 建议：
@@ -59,7 +61,7 @@ npm run dev
 - 下载页：`/download`、`/download/:id`
 - 管理页：`/admin`
 
-## 5. 后续接入数据库（Supabase/Postgres）
+## 5. 接入 Supabase 保存元数据
 
 当前仓储抽象位于：
 
@@ -69,21 +71,13 @@ npm run dev
 
 接入步骤：
 
-1. 在 `db.repository.ts` 实现 `create/getById/list/update/markDeleted`
-2. 新增数据库表（建议）：
-   - `id`（主键）
-   - `blob_url`
-   - `blob_pathname`
-   - `file_name`
-   - `file_size`
-   - `mime_type`
-   - `uploaded_at`
-   - `expires_at`
-   - `extraction_code_hash`
-   - `extraction_code_salt`
-   - `deleted_at`
-3. 设置 `METADATA_MODE=db`
-4. 部署并验证上传、下载、删除链路
+1. 在 Supabase SQL Editor 执行 `supabase/schema.sql`
+2. 在 Vercel 环境变量中配置：
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `METADATA_MODE=db`
+3. 重新部署
+4. 验证上传、搜索、下载、管理、删除链路
 
 ## 6. 重要限制说明
 
