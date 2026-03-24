@@ -157,6 +157,9 @@ function AdminPanel() {
                 <p>过期：{formatDate(item.expiresAt)}</p>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                <a href={item.downloadLink}>
+                  <Button variant="secondary">下载</Button>
+                </a>
                 <Button variant="ghost" onClick={() => copyText(item.downloadLink)}>
                   复制下载链接
                 </Button>
