@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { buildAttachmentDisposition } from "../../../server/core/download.js";
 import { allowMethods, sendError } from "../../../server/core/http.js";
 import { firstQueryValue } from "../../../server/core/params.js";
 import { verifyDownloadToken } from "../../../server/core/token.js";
@@ -35,6 +36,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  res.setHeader("Cache-Control", "no-store");
-  res.redirect(record.blobUrl);
+  try {
+    const upstream = await fetch(record.blobUrl);
+    if (!upstream.ok) {
+      sendError(res, "文件下载失败", 502);
+      return;
+    }
+
+    const contentType = upstream.headers.get("content-type") ?? record.mimeType ?? "application/octet-stream";
+    const contentLength = upstream.headers.get("content-length");
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Disposition", buildAttachmentDisposition(record.fileName));
+    if (contentLength) {
+      res.setHeader("Content-Length", contentLength);
+    }
+    res.status(200).send(buffer);
+  } catch (err) {
+    sendError(res, err instanceof Error ? err.message : "文件下载失败", 500);
+  }
 }
