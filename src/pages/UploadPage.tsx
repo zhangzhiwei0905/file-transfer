@@ -81,6 +81,7 @@ function UploadPanel() {
 
       const blob = await upload(path, file, {
         access: "public",
+        multipart: true,
         handleUploadUrl: "/api/upload/token",
         clientPayload: JSON.stringify({ id, fileName: file.name }),
         onUploadProgress: (event) => {
