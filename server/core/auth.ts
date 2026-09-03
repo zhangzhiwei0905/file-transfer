@@ -24,7 +24,7 @@ export function verifyAdminSessionToken(token: string): boolean {
   const [issuedAt, signature] = token.split(".");
   if (!issuedAt || !signature) return false;
 
-  const maxAgeMs = 1000 * 60 * 60 * 24;
+  const maxAgeMs = 1000 * 60 * 60 * 24 * 7;
   const issuedAtMs = Number(issuedAt);
   if (!Number.isFinite(issuedAtMs)) return false;
   if (Date.now() - issuedAtMs > maxAgeMs) return false;

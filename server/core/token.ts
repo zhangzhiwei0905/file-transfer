@@ -19,18 +19,22 @@ export function createDownloadToken(fileId: string, expiresInSeconds = 300): str
 }
 
 export function verifyDownloadToken(token: string, expectedFileId: string): boolean {
-  const [body, signature] = token.split(".");
-  if (!body || !signature) return false;
+  try {
+    const [body, signature] = token.split(".");
+    if (!body || !signature) return false;
 
-  const expectedSignature = crypto.createHmac("sha256", env.downloadTokenSecret).update(body).digest("hex");
-  const expected = Buffer.from(expectedSignature);
-  const actual = Buffer.from(signature);
-  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
+    const expectedSignature = crypto.createHmac("sha256", env.downloadTokenSecret).update(body).digest("hex");
+    const expected = Buffer.from(expectedSignature);
+    const actual = Buffer.from(signature);
+    if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
+      return false;
+    }
+
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as DownloadTokenPayload;
+    if (payload.fileId !== expectedFileId) return false;
+    if (payload.exp < Math.floor(Date.now() / 1000)) return false;
+    return true;
+  } catch {
     return false;
   }
-
-  const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as DownloadTokenPayload;
-  if (payload.fileId !== expectedFileId) return false;
-  if (payload.exp < Math.floor(Date.now() / 1000)) return false;
-  return true;
 }

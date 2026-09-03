@@ -7,11 +7,12 @@
 
 - Vite + React + TypeScript
 - Tailwind CSS
-- Vercel Functions (`/api/*`)
-- Vercel Blob（文件对象存储）
+- Vercel Functions (`/api/*`)，其中下载接口 `/api/file-download` 为 **Edge Function 流式代理**（突破 Serverless ~4.5MB 响应体上限，支持大文件下载）
+- Vercel Blob（文件对象存储，客户端直传）
 - 元数据仓储双模式：
-  - `mock`：MVP 演示模式（默认）
-  - `db`：生产扩展模式接口预留
+  - `db`：Supabase，**跨设备取件必须用这个**（推荐、生产用）
+  - `mock`：元数据写 `/tmp`，仅单机本地开发；Vercel 多实例不共享，换设备会读不到
+- 单文件大小上限默认 100MB（`MAX_FILE_SIZE_MB` / `VITE_MAX_FILE_SIZE_MB`）
 
 ## 功能
 
@@ -58,23 +59,35 @@ npm run dev
 
 5. 打开 `http://localhost:5173`
 
+> 本地要验证下载（含 Edge 流式下载），`.env` 需用 `METADATA_MODE=db` 并填好 Supabase 变量；
+> `mock` 模式下 `/api/file-download` 会返回未配置错误。
+
+## 测试
+
+```bash
+npm run test        # 单元测试（Vitest）：文件名编码、下载 token、提取码哈希、过期计算等
+npm run typecheck   # tsc --noEmit
+```
+
 ## 环境变量说明
 
 - `ADMIN_UPLOAD_PASSWORD`：管理员上传口令
 - `ADMIN_SESSION_SECRET`：管理员会话签名密钥
 - `DOWNLOAD_TOKEN_SECRET`：下载授权 token 签名密钥
-- `MAX_FILE_SIZE_MB`：服务端上传文件大小限制
-- `VITE_MAX_FILE_SIZE_MB`：前端显示限制
-- `METADATA_MODE`：`mock` 或 `db`
-- `SUPABASE_URL`：Supabase 项目 URL（`db` 模式必填）
-- `SUPABASE_SERVICE_ROLE_KEY`：Supabase 服务端密钥（`db` 模式必填）
+- `MAX_FILE_SIZE_MB`：服务端上传文件大小限制（默认 100）
+- `VITE_MAX_FILE_SIZE_MB`：前端显示 / 拦截限制（默认 100）
+- `METADATA_MODE`：`mock` 或 `db`；跨设备取件必须 `db`
+- `SUPABASE_URL`：Supabase 项目 URL（`db` 模式必填，Edge 下载接口也依赖）
+- `SUPABASE_SERVICE_ROLE_KEY`：Supabase 服务端密钥（`db` 模式必填，Edge 下载接口也依赖）
 - `BLOB_READ_WRITE_TOKEN`：Vercel Blob 读写 token（部署到 Vercel 时配置）
 
 ## 元数据与 Blob 的边界
 
 - Blob 只负责保存“文件内容”。
 - 元数据（文件名、提取码哈希、过期时间、删除状态）由仓储层管理。
-- 当前默认 `mock` 仓储，适合演示，不适合生产长期持久化。
+- 下载走 `/api/file-download`（Edge）：校验状态/提取码 token 后，从 Blob 拉流直接透传，
+  文件名通过 `Content-Disposition: filename*=UTF-8''...` 保证中文/空格/符号不乱码，内容不做任何转码。
+- `.env.example` 默认 `METADATA_MODE=mock` 只为本地能跑起来；真实使用请改 `db`。
 
 ## 安全设计（基础版）
 

@@ -30,7 +30,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const token = createAdminSessionToken();
-    setCookie(res, ADMIN_SESSION_COOKIE, token, 60 * 60 * 24);
+    setCookie(res, ADMIN_SESSION_COOKIE, token, 60 * 60 * 24 * 7);
     sendSuccess(res, { isAuthed: true }, "登录成功");
   } catch (err) {
     sendError(res, err instanceof Error ? err.message : "登录失败", 500);

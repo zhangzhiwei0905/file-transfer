@@ -27,7 +27,7 @@ const expireOptions: Array<{ label: string; value: ExpirePreset }> = [
   { label: "永不过期", value: "never" }
 ];
 
-const maxFileSizeMb = Number(import.meta.env.VITE_MAX_FILE_SIZE_MB ?? 200);
+const maxFileSizeMb = Number(import.meta.env.VITE_MAX_FILE_SIZE_MB ?? 100);
 
 export function UploadPage() {
   return (
@@ -77,7 +77,9 @@ function UploadPanel() {
 
     try {
       const id = createFileId();
-      const path = `${id}/${sanitizeFileName(file.name)}`;
+      // Blob 对象 key 用不透明前缀 + 编码后的原名；真实文件名只存数据库，
+      // 下载时的文件名由服务端 Content-Disposition 决定，不依赖这里。
+      const path = `${id}/${encodeURIComponent(file.name)}`;
 
       const blob = await upload(path, file, {
         access: "public",
@@ -211,8 +213,4 @@ function UploadPanel() {
       ) : null}
     </div>
   );
-}
-
-function sanitizeFileName(name: string): string {
-  return name.replace(/[^\w.-\u4e00-\u9fa5]/g, "_");
 }

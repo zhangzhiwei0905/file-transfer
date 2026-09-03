@@ -7,11 +7,11 @@
 - `ADMIN_UPLOAD_PASSWORD`
 - `ADMIN_SESSION_SECRET`
 - `DOWNLOAD_TOKEN_SECRET`
-- `MAX_FILE_SIZE_MB`
-- `VITE_MAX_FILE_SIZE_MB`
-- `METADATA_MODE`（MVP 建议 `mock`）
-- `SUPABASE_URL`（生产建议必填）
-- `SUPABASE_SERVICE_ROLE_KEY`（生产建议必填）
+- `MAX_FILE_SIZE_MB`（默认 100）
+- `VITE_MAX_FILE_SIZE_MB`（默认 100）
+- `METADATA_MODE`：**部署到 Vercel 必须 `db`**（`mock` 写 `/tmp`，多实例不共享，跨设备取件会失败）
+- `SUPABASE_URL`（`db` 模式必填，Edge 下载接口也依赖）
+- `SUPABASE_SERVICE_ROLE_KEY`（`db` 模式必填，Edge 下载接口也依赖）
 - `BLOB_READ_WRITE_TOKEN`
 
 建议：
@@ -28,6 +28,7 @@
 说明：
 
 - 上传采用客户端直传 Blob（通过 `/api/upload/token` 动态签发）
+- 下载走 `/api/file-download`（Edge Function 流式代理）：从 Blob 拉流直接透传，突破 Serverless ~4.5MB 响应体上限，支持大文件；文件名用 RFC 5987 `Content-Disposition` 保证不乱码
 - 文件删除通过服务端接口调用 Blob 删除
 
 ## 3. 本地开发运行
