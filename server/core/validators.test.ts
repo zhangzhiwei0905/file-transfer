@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcExpiresAt, calcFileStatus, isExpirePreset } from "./validators.js";
+import { calcExpiresAt, calcFileStatus, isExpirePreset, validateTextContent } from "./validators.js";
 
 describe("isExpirePreset", () => {
   it("接受 1d / 7d / 30d / never", () => {
@@ -47,5 +47,24 @@ describe("calcFileStatus", () => {
   });
   it("expiresAt 在未来 → active", () => {
     expect(calcFileStatus("2999-01-01T00:00:00Z", null)).toBe("active");
+  });
+});
+
+describe("validateTextContent", () => {
+  it("空字符串与纯空白 → 拒绝", () => {
+    expect(validateTextContent("")).toBe("文本内容不能为空");
+    expect(validateTextContent("   \n\t ")).toBe("文本内容不能为空");
+  });
+  it("正常文本 → null", () => {
+    expect(validateTextContent("hello")).toBeNull();
+    expect(validateTextContent("  前后保留空白  ")).toBeNull();
+  });
+  it("超过上限 → 拒绝（按原始长度计，不按 trim 后）", () => {
+    const tooLong = "a".repeat(100_001);
+    expect(validateTextContent(tooLong)).toContain("文本长度超出限制");
+    expect(validateTextContent(`  ${tooLong}  `)).toContain("文本长度超出限制");
+  });
+  it("恰好等于上限 → 允许", () => {
+    expect(validateTextContent("a".repeat(100_000))).toBeNull();
   });
 });

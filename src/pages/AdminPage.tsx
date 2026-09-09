@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AdminGate } from "../components/layout/AdminGate";
 import { PageShell } from "../components/layout/PageShell";
+import { TextsManageCard } from "../components/admin/TextsManageCard";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
@@ -284,6 +285,8 @@ function AdminPanel() {
           </div>
         ) : null}
       </Card>
+
+      <TextsManageCard />
 
       <Card>
         <div className="flex flex-wrap items-end justify-between gap-4">

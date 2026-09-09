@@ -17,6 +17,9 @@ export function HomePage() {
             <Link to="/upload">
               <Button className="px-6">上传文件</Button>
             </Link>
+            <Link to="/text">
+              <Button className="px-6">分享文本</Button>
+            </Link>
             <Link to="/download">
               <Button variant="ghost" className="px-6">
                 下载文件
@@ -29,6 +32,7 @@ export function HomePage() {
           <ul className="mt-4 space-y-3 text-sm text-slate-600">
             <li>管理员口令保护上传与管理入口</li>
             <li>上传后自动生成文件 ID 与下载链接</li>
+            <li>文本可直接粘贴分享，跨设备一键复制</li>
             <li>可选提取码，服务端哈希保存</li>
             <li>支持设置 1/7/30 天或永不过期</li>
             <li>管理页可删除文件并同步清理 Blob 对象</li>

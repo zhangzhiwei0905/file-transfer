@@ -10,6 +10,7 @@ const navItems = [
   { to: "/", label: "首页" },
   { to: "/upload", label: "上传" },
   { to: "/download", label: "下载" },
+  { to: "/text", label: "文本" },
   { to: "/admin", label: "管理" }
 ];
 

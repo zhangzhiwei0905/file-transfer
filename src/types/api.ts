@@ -1,4 +1,5 @@
 import type { ExpirePreset, FileListItem, FileRecordView } from "./file";
+import type { TextListItem, TextRecordView } from "./text";
 
 export type ApiResponse<T> = {
   success: boolean;
@@ -44,4 +45,27 @@ export type UpdateExpirePayload = {
 
 export type FileDetailResult = {
   file: FileRecordView;
+};
+
+export type CreateTextPayload = {
+  content: string;
+  expiresPreset: ExpirePreset;
+  extractionCode?: string;
+};
+
+export type CreateTextResult = {
+  id: string;
+  shareLink: string;
+};
+
+export type TextDetailResult = {
+  text: TextRecordView;
+};
+
+export type TextContentResult = {
+  content: string;
+};
+
+export type ListTextsResult = {
+  texts: TextListItem[];
 };
