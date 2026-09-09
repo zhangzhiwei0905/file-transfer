@@ -65,6 +65,21 @@ runtime, not Node. In `api/file-download.ts`:
   `/api/files` (list/create), `/api/file?id=` (get/patch/delete),
   `/api/file-verify?id=`, `/api/file-download?id=`, `/api/auth/*`,
   `/api/upload/token`. Do not re-introduce `api/files/[id]*` duplicates.
+- Text sharing mirrors the file routes flat-style: `/api/texts` (list/create),
+  `/api/text?id=` (get/patch/delete), `/api/text-verify?id=`,
+  `/api/text-content?id=`. Text content is capped at 100k chars, so it stays on
+  the **Node runtime** (JSON via `sendSuccess`) — no Edge streaming, no Blob.
+
+## Local dev: vercel dev does not serve Vite assets
+
+- Running only `vercel dev` and opening its port shows a blank page: asset
+  requests like `/src/main.tsx` fall through the `/(.*)` → `/index.html`
+  rewrite and come back as `text/html` (React never mounts).
+- Use the documented two-process flow instead: `npm run dev:api`
+  (vercel dev :3000) **plus** `npm run dev` (Vite :5173, which proxies
+  `/api` → :3000). Browse `http://localhost:5173`.
+- The download/extraction "token" (`server/core/token.ts`) is an id-scoped
+  HMAC — it is record-type-agnostic and is reused by text-verify/text-content.
 
 ## Testing
 
